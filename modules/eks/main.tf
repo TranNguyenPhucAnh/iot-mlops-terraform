@@ -1,0 +1,29 @@
+module "eks" {
+  source  = "terraform-aws-modules/eks/aws"
+  version = "~> 20.0"
+
+  cluster_name    = "iot-mlops-cluster"
+  cluster_version = "1.34"
+
+  vpc_id     = var.vpc_id
+  subnet_ids = var.subnet_ids
+
+  cluster_endpoint_public_access = true # Để bạn có thể kubectl từ máy nhà
+
+  # Tự động cấp quyền cho IAM Roles for Service Accounts (IRSA)
+  enable_irsa = true
+ 
+  enable_cluster_creator_admin_permissions = true
+
+  eks_managed_node_groups = {
+    # Node group chạy các dịch vụ chính (Jenkins, ArgoCD)
+    main = {
+      min_size     = 1
+      max_size     = 3
+      desired_size = 2
+
+      instance_types = ["t3.medium"]
+      capacity_type  = "SPOT" # Giảm 70% chi phí so với On-demand
+    }
+  }
+}

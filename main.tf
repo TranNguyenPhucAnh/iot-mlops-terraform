@@ -1,0 +1,63 @@
+# 1. Gọi Module VPC
+module "vpc" {
+  source = "./modules/vpc"
+  eks_node_sg_id = module.eks.eks_node_sg_id
+}
+
+# 2. Gọi Module EKS và truyền subnet_id từ module VPC vào
+module "eks" {
+  source     = "./modules/eks"
+  vpc_id     = module.vpc.vpc_id
+  subnet_ids = module.vpc.private_subnets
+
+}
+
+# 3. Gọi các module khác
+module "s3" {
+  source      = "./modules/s3"
+  environment = var.environment
+}
+
+module "sqs" {
+  source = "./modules/sqs"
+}
+
+module "iam" {
+  source = "./modules/iam"
+  s3_arn = module.s3.s3_arn
+  sqs_arn = module.sqs.sqs_arn
+  eks_oidc_provider_arn = module.eks.oidc_provider_arn
+}
+
+module "db" {
+  source = "./modules/db"
+  db_sg_id = module.vpc.rds_sg_id
+  db_subnet_group = module.vpc.db_subnet_group_name
+  redis_sg_id = module.vpc.redis_sg_id
+  redis_subnet_group = module.vpc.redis_subnet_group_name
+}
+
+resource "helm_release" "aws_lb_controller" {
+  name       = "aws-load-balancer-controller"
+  repository = "https://aws.github.io/eks-charts"
+  chart      = "aws-load-balancer-controller"
+  namespace  = "kube-system"
+
+  set {
+      name  = "clusterName"
+      value = module.eks.cluster_name
+    }
+  set {
+      name  = "serviceAccount.create"
+      value = "true"
+    }
+  set {
+      name  = "serviceAccount.name"
+      value = "aws-load-balancer-controller"
+    }
+  set {
+      name  = "serviceAccount.annotations.eks\\.amazonaws\\.com/role-arn"
+      value = module.iam.lb_controller_role_arn
+    }
+}
+

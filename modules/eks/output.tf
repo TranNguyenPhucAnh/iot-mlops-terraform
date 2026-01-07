@@ -1,0 +1,11 @@
+output "oidc_provider_arn" {
+  value = module.eks.oidc_provider_arn
+}
+
+output "eks_node_sg_id" {
+  value = module.eks.node_security_group_id
+}
+
+output "cluster_name" {
+  value = module.eks.cluster_name
+}
