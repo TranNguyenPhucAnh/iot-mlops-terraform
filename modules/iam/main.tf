@@ -1,7 +1,7 @@
-# 1. Định nghĩa Policy tùy chỉnh cho Airflow
+# Ví dụ Policy cho phép Airflow làm việc với Data Lake
 resource "aws_iam_policy" "airflow_s3_sqs_access" {
   name        = "AirflowAccessPolicy"
-  description = "Cho phép Airflow đọc SQS và ghi/đọc S3"
+  description = "Cho phép Airflow đọc SQS và ghi S3"
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -14,37 +14,23 @@ resource "aws_iam_policy" "airflow_s3_sqs_access" {
       {
         Action   = ["s3:PutObject", "s3:GetObject", "s3:ListBucket"]
         Effect   = "Allow"
-        Resource = [var.s3_arn, "${var.s3_arn}/*"]
+        Resource = ["${var.s3_arn}", "${var.s3_arn}/*"]
       }
     ]
   })
 }
 
-# 2. IRSA Role cho Airflow
-module "airflow_irsa_role" {
-  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
-  version = "~> 5.0" # Bạn nên dùng bản 5.x hoặc 6.x ổn định
-
-  role_name = "airflow-irsa-role"
-
-  # Gắn policy vừa tạo ở trên
-  role_policy_arns = {
-    custom = aws_iam_policy.airflow_s3_sqs_access.arn
-  }
-
-  oidc_providers = {
-    main = {
-      provider_arn               = var.eks_oidc_provider_arn
-      namespace_service_accounts = [
-        "airflow:airflow-worker",
-        "airflow:airflow-scheduler",
-        "airflow:airflow-api-server"
-      ]
-    }
-  }
+# 1. Tải Policy chính thức từ AWS
+data "http" "lb_controller_policy" {
+  url = "https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/main/docs/install/iam_policy.json"
 }
 
-# 3. IRSA Role cho AWS Load Balancer Controller
+resource "aws_iam_policy" "load_balancer_controller" {
+  name        = "AWSLoadBalancerControllerIAMPolicy"
+  policy      = data.http.lb_controller_policy.response_body
+}
+
+# 2. Tạo IAM Role cho Service Account (IRSA)
 module "lb_controller_role" {
   source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
   version = "~> 5.0"

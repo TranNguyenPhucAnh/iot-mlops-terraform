@@ -1,6 +1,6 @@
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "~> 6.6"
+  version = "~> 5.0"
 
   name = "eks-iot-vpc"
   cidr = "10.0.0.0/16"
