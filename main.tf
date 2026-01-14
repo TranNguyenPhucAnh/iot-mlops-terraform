@@ -43,21 +43,23 @@ resource "helm_release" "aws_lb_controller" {
   chart      = "aws-load-balancer-controller"
   namespace  = "kube-system"
 
-  set {
+  set = [ 
+    {
       name  = "clusterName"
       value = module.eks.cluster_name
-    }
-  set {
+    },
+    {
       name  = "serviceAccount.create"
       value = "true"
-    }
-  set {
+    },
+    {
       name  = "serviceAccount.name"
       value = "aws-load-balancer-controller"
-    }
-  set {
+    },
+    {
       name  = "serviceAccount.annotations.eks\\.amazonaws\\.com/role-arn"
       value = module.iam.lb_controller_role_arn
     }
+  ]
 }
 
