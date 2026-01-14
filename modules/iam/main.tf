@@ -21,27 +21,27 @@ resource "aws_iam_policy" "airflow_s3_sqs_access" {
 }
 
 # 1. Tải Policy chính thức từ AWS
-data "http" "lb_controller_policy" {
-  url = "https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/main/docs/install/iam_policy.json"
-}
+#data "http" "lb_controller_policy" {
+ # url = "https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/main/docs/install/iam_policy.json"
+#}
 
-resource "aws_iam_policy" "load_balancer_controller" {
-  name        = "AWSLoadBalancerControllerIAMPolicy"
-  policy      = data.http.lb_controller_policy.response_body
-}
+#resource "aws_iam_policy" "load_balancer_controller" {
+ # name        = "AWSLoadBalancerControllerIAMPolicy"
+  #policy      = data.http.lb_controller_policy.response_body
+#}
 
 # 2. Tạo IAM Role cho Service Account (IRSA)
-module "lb_controller_role" {
-  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
-  version = "~> 5.0"
+#module "lb_controller_role" {
+ # source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
+  #version = "~> 5.0"
 
-  role_name                              = "aws-load-balancer-controller"
-  attach_load_balancer_controller_policy = true
+  #role_name                              = "aws-load-balancer-controller"
+  #attach_load_balancer_controller_policy = true
 
-  oidc_providers = {
-    main = {
-      provider_arn               = var.eks_oidc_provider_arn
-      namespace_service_accounts = ["kube-system:aws-load-balancer-controller"]
-    }
-  }
-}
+  #oidc_providers = {
+   # main = {
+    #  provider_arn               = var.eks_oidc_provider_arn
+   #   namespace_service_accounts = ["kube-system:aws-load-balancer-controller"]
+  #  }
+ # }
+#}
