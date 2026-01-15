@@ -42,6 +42,27 @@ module "airflow_irsa_role" {
   }
 }
 
+# modules/iam/jenkins.tf
+
+module "jenkins_irsa" {
+  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
+  version = "~> 5.0"
+
+  role_name = "jenkins-controller-irsa"
+
+  # Cấp quyền Admin cho cluster để Jenkins có thể deploy (Least privilege sau này tính sau)
+  role_policy_arns = {
+    policy = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
+  }
+
+  oidc_providers = {
+    main = {
+      provider_arn               = var.eks_oidc_provider_arn
+      namespace_service_accounts = ["jenkins:jenkins-sa"] # Namespace 'jenkins', SA 'jenkins-sa'
+    }
+  }
+}
+
 # 1. Tải Policy chính thức từ AWS
 #data "http" "lb_controller_policy" {
  # url = "https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/main/docs/install/iam_policy.json"
