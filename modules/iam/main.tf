@@ -33,7 +33,11 @@ module "airflow_irsa_role" {
   oidc_providers = {
     main = {
       provider_arn               = var.eks_oidc_provider_arn
-      namespace_service_accounts = ["airflow:airflow"] # ServiceAccount name từ values.yaml
+      namespace_service_accounts = [
+	"airflow:airflow-worker",
+	"airflow:airflow-scheduler",
+        "airflow:airflow-webserver"
+      ] # ServiceAccount name từ values.yaml
     }
   }
 }
