@@ -14,6 +14,8 @@ module "eks" {
   enable_irsa = true
  
   enable_cluster_creator_admin_permissions = true
+   
+  create_iam_role = true
 
   eks_managed_node_groups = {
     # Node group chạy các dịch vụ chính (Jenkins, ArgoCD)
