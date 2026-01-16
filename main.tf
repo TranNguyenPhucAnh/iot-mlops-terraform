@@ -1,3 +1,7 @@
+locals {
+  config_files = fileset(path.module, "configs/*.yaml")
+}
+
 # 1. Gọi Module VPC
 module "vpc" {
   source = "./modules/vpc"
@@ -35,6 +39,23 @@ module "db" {
   db_subnet_group = module.vpc.db_subnet_group_name
   redis_sg_id = module.vpc.redis_sg_id
   redis_subnet_group = module.vpc.redis_subnet_group_name
+}
+
+resource "kubernetes_config_map_v1" "jenkins-custom-casc-config" {
+  metadata {
+    name      = "jenkins-custom-casc-config"
+    namespace = "jenkins"
+    labels = {
+      apps = "jenkins"
+    }
+  }
+
+  data = {
+    for file in local.config_files :
+    basename(file) => file("${path.module}/${file}")
+  }
+
+  depends_on = [module.eks.cluster_endpoint]
 }
 
 #resource "helm_release" "aws_lb_controller" {
