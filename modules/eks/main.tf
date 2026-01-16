@@ -28,4 +28,11 @@ module "eks" {
       capacity_type  = "SPOT" # Giảm 70% chi phí so với On-demand
     }
   }
+
+  cluster_addons = {
+    aws-ebs-csi-driver = {
+      most_recent = true
+      service_account_role_arn = var.ebs_csi_role_arn  # Role bạn đã có
+    }
+  }
 }

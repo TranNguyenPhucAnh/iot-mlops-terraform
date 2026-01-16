@@ -9,7 +9,7 @@ module "eks" {
   source     = "./modules/eks"
   vpc_id     = module.vpc.vpc_id
   subnet_ids = module.vpc.private_subnets
-
+  ebs_csi_role_arn = module.iam.ebs_csi_role_arn
 }
 
 # 3. Gọi các module khác
