@@ -24,7 +24,7 @@ module "eks" {
       max_size     = 3
       desired_size = 2
 
-      instance_types = ["t3.medium"]
+      instance_types = ["t3.large"]
       capacity_type  = "SPOT" # Giảm 70% chi phí so với On-demand
     }
   }
@@ -33,6 +33,10 @@ module "eks" {
     aws-ebs-csi-driver = {
       most_recent = true
       service_account_role_arn = var.ebs_csi_role_arn  # Role bạn đã có
+    }
+    metrics-server = {
+      most_recent = true
+      resolve_conflicts = "OVERWRITE"
     }
   }
 }
