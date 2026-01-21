@@ -43,7 +43,6 @@ module "airflow_irsa_role" {
 }
 
 # modules/iam/jenkins.tf
-
 module "jenkins_irsa" {
   source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
   version = "~> 5.0"
@@ -53,6 +52,8 @@ module "jenkins_irsa" {
   # Cấp quyền Admin cho cluster để Jenkins có thể deploy (Least privilege sau này tính sau)
   role_policy_arns = {
     policy = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
+    # Quyền Login, Build, Push, Pull Image từ ECR (Nhưng không được xóa Repo)
+    ecr_policy = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
   }
 
   oidc_providers = {
