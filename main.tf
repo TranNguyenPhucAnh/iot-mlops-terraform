@@ -22,6 +22,17 @@ module "sqs" {
   source = "./modules/sqs"
 }
 
+module "ecr" {
+  source = "./modules/ecr"
+}
+
+module "r53" {
+  source = "./modules/r53"
+  vpc_id = module.vpc.vpc_id
+  aws_region = var.aws_region
+  rds_address = module.db.rds_address
+}
+
 module "iam" {
   source = "./modules/iam"
   s3_arn = module.s3.s3_arn
