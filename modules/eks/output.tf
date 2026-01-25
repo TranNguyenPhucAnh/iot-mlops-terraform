@@ -9,3 +9,12 @@ output "eks_node_sg_id" {
 output "cluster_name" {
   value = module.eks.cluster_name
 }
+
+output "cluster_endpoint" {
+  value = module.eks.cluster_endpoint
+}
+
+# Cần thiết cho Provider certificate
+output "cluster_certificate_authority_data" {
+  value = module.eks.cluster_certificate_authority_data
+}

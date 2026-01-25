@@ -37,7 +37,11 @@ module "argocd" {
   source = "./modules/argocd"
 
   # Đọc nội dung file tại máy local và truyền vào biến content
-  github_app_private_key_content = file("${path.module}/secrets/iot-mlops-anh.private-key.pem")
+  github_app_private_key_content = file("${path.module}/secrets/iot-mlops-anh.2026-01-25.private-key.pem")
+}
+
+module "argocd_apps" {
+  source = "./modules/argocd_apps"
 }
 
 module "iam" {
