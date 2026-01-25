@@ -1,6 +1,34 @@
+# Terraform: Thư mục binary và lock file của provider
 .terraform/
 .terraform.lock.hcl
+
+# Terraform State: Chứa toàn bộ hạ tầng (RẤT NHẠY CẢM - không được commit)
 *.tfstate
-*.tfstate.backup
+*.tfstate.*
+
+# Nhật ký lỗi
 crash.log
+terraform.tfstate.lock.info
+
+# Biến môi trường: Chứa các giá trị cụ thể của máy local/môi trường
 *.tfvars
+*.tfvars.json
+
+# Override files: Các file tùy chỉnh tạm thời cho terraform
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Secrets: Chứa file .pem, .key, .json của Service Account
+secrets/
+*.pem
+*.key
+
+# Helm: Các thư mục đồ thị phụ thuộc (nếu bạn dùng helm dependency)
+charts/
+charts/*.tgz
+
+# Hệ điều hành: Rác hệ thống tránh gây nhiễu git diff
+.DS_Store
+Thumbs.db
