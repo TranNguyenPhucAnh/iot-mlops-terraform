@@ -33,6 +33,13 @@ module "r53" {
   rds_address = module.db.rds_address
 }
 
+module "argocd" {
+  source = "./modules/argocd"
+
+  # Đọc nội dung file tại máy local và truyền vào biến content
+  github_app_private_key_content = file("${path.module}/secrets/iot-mlops-anh.private-key.pem")
+}
+
 module "iam" {
   source = "./modules/iam"
   s3_arn = module.s3.s3_arn
