@@ -42,6 +42,7 @@ module "argocd" {
 
 module "argocd_apps" {
   source = "./modules/argocd_apps"
+  argocd_status = module.argocd.argocd_status
 }
 
 module "iam" {
