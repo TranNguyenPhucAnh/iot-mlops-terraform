@@ -1,60 +1,48 @@
-# Application cho Jenkins
-resource "kubernetes_manifest" "argocd_app_jenkins" {
-  depends_on = [helm_release.argocd]
-  manifest = {
-    apiVersion = "argoproj.io/v1alpha1"
-    kind       = "Application"
-    metadata = {
-      name      = "jenkins"
-      namespace = "argocd"
-      finalizers = [
-        "resources-finalizer.argocd.argoproj.io"
-      ]
-    }
-    spec = {
-      project = "default"
-      source = {
-        repoURL        = "https://github.com/TranNguyenPhucAnh/iot-mlops-manifests.git"
-        targetRevision = "HEAD"
-        path           = "apps/jenkins"
-        helm = {
-          valueFiles = ["values.yaml"]
+resource "kubectl_manifest" "jenkins" {
+    # Vẫn giữ dependency để đảm bảo ArgoCD có trước
+    depends_on = [var.argocd_status]
+
+    yaml_body = yamlencode({
+        apiVersion = "argoproj.io/v1alpha1"
+        kind       = "Application"
+        metadata = {
+            name      = "jenkins"
+            namespace = "argocd"
+            finalizers = ["resources-finalizer.argocd.argoproj.io"]
         }
-      }
-      destination = {
-        server    = "https://kubernetes.default.svc"
-        namespace = "jenkins"
-      }
-      syncPolicy = {
-        automated = {
-          prune    = true
-          selfHeal = true
+        spec = {
+            project = "default"
+            source = {
+                repoURL        = "https://github.com/TranNguyenPhucAnh/iot-mlops-manifests.git"
+                targetRevision = "HEAD"
+                path           = "apps/jenkins"
+                helm = {
+                    valueFiles = ["values.yaml"]
+                }
+            }
+            destination = {
+                server    = "https://kubernetes.default.svc"
+                namespace = "jenkins"
+            }
+            syncPolicy = {
+                automated = {
+                    prune    = true
+                    selfHeal = true
+                }
+                syncOptions = [
+                    "CreateNamespace=true",
+                    "ServerSideApply=true"
+                ]
+            }
         }
-        syncOptions = [
-          "CreateNamespace=true",
-          "PrunePropagationPolicy=foreground",
-          "Prune=true",
-          "Replace=true",
-          "ServerSideApply=true",
-          "ApplyOutOfSyncOnly=true"
-        ]
-        retry = {
-          limit = 5
-          backoff = {
-            duration    = "5s"
-            factor      = 2
-            maxDuration = "3m"
-          }
-        }
-      }
-    }
-  }
+    })
 }
 
-# Application cho Airflow
-resource "kubernetes_manifest" "argocd_app_airflow" {
-  depends_on = [helm_release.argocd]
-  manifest = {
+resource "kubectl_manifest" "airflow" {
+  # Đảm bảo ArgoCD (và CRD Application) đã sẵn sàng trước khi tạo manifest
+  depends_on = [var.argocd_status]
+
+  yaml_body = yamlencode({
     apiVersion = "argoproj.io/v1alpha1"
     kind       = "Application"
     metadata = {
@@ -68,7 +56,7 @@ resource "kubernetes_manifest" "argocd_app_airflow" {
         targetRevision = "main"
         path           = "apps/airflow"
         helm = {
-          valueFiles = ["values.yml"] # Lưu ý ở đây là .yml theo file bạn gửi
+          valueFiles = ["values.yml"] # Giữ nguyên extension .yml như file bạn gửi
         }
       }
       destination = {
@@ -85,5 +73,5 @@ resource "kubernetes_manifest" "argocd_app_airflow" {
         ]
       }
     }
-  }
+  })
 }
