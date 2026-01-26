@@ -75,3 +75,67 @@ resource "kubectl_manifest" "airflow" {
     }
   })
 }
+
+resource "kubectl_manifest" "mlflow_app" {
+  depends_on = [var.argocd_status]
+
+  yaml_body = yamlencode({
+    apiVersion = "argoproj.io/v1alpha1"
+    kind       = "Application"
+    metadata = {
+      name      = "mlflow"
+      namespace = "argocd"
+    }
+    spec = {
+      project = "default"
+      source = {
+        repoURL        = "https://community-charts.github.io/helm-charts"
+        chart          = "mlflow"
+        targetRevision = "1.8.1"
+        helm = {
+          values = yamlencode({
+            # Cấu hình Artifact Storage (S3)
+            defaultArtifactRoot = "s3://iot-bme680-data-lake-prod/mlflow-artifacts"
+            
+            # Cấu hình Backend Store (RDS Postgres)
+            # Format: postgresql://airflow_user:airflow_password@host:port/database
+            backendStore = {
+              dbServerHost = "db.airflow.local.iot-mlops-dns"
+              dbServerPort = 5432
+              databaseName = "mlflow"
+              dbUser       = "mlflow_user"
+              dbPassword   = "mlflow_password"
+            }
+
+            # Gán IAM Role (IRSA) để MLflow có quyền ghi file vào S3
+            serviceAccount = {
+              create = true
+              annotations = {
+                "eks.amazonaws.com/role-arn" = "arn:aws:iam::408279620390:role/AirflowAccessRole"
+              }
+            }
+
+            # Tài nguyên cho Pod
+            resources = {
+              requests = {
+                cpu    = "500m"
+                memory = "512Mi"
+              }
+            }
+          })
+        }
+      }
+      destination = {
+        server    = "https://kubernetes.default.svc"
+        namespace = "mlflow"
+      }
+      syncPolicy = {
+        automated = {
+          prune    = true
+          selfHeal = true
+        }
+        syncOptions = ["CreateNamespace=true"]
+      }
+    }
+  })
+}

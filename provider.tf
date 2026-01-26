@@ -52,6 +52,16 @@ provider "kubernetes" {
   }
 }
 
+provider "postgresql" {
+  host            = aws_db_instance.airflow_db.address
+  port            = 5432
+  database        = "postgres" # Kết nối vào db mặc định để khởi tạo
+  username        = aws_db_instance.airflow_db.username
+  password        = aws_db_instance.airflow_db.password
+  sslmode         = "require"
+  connect_timeout = 15
+}
+
 # Lấy thông tin EKS cluster
 #data "aws_eks_cluster" "this" {
  # name = module.eks.cluster_name
@@ -69,4 +79,3 @@ provider "kubernetes" {
   #  token                  = data.aws_eks_cluster_auth.this.token
  # }
 #}
-
