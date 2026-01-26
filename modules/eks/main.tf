@@ -13,7 +13,24 @@ module "eks" {
   # Tự động cấp quyền cho IAM Roles for Service Accounts (IRSA)
   enable_irsa = true
  
-  enable_cluster_creator_admin_permissions = true
+  enable_cluster_creator_admin_permissions = false
+
+  access_entries = {
+    # Cấp quyền admin cho user đang chạy terraform
+    iamadmin = {
+      kubernetes_groups = []
+      principal_arn     = "arn:aws:iam::408279620390:user/iamadmin"
+
+      policy_associations = {
+        admin = {
+          policy_arn = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+          access_scope = {
+            type = "cluster"
+          }
+        }
+      }
+    }
+  }
    
   create_iam_role = true
 

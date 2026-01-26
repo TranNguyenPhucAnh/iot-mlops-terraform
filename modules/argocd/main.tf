@@ -16,10 +16,10 @@ resource "kubernetes_secret_v1" "argocd_github_app" {
   }
 
   data = {
-    type                         = base64encode("git")
-    url                          = base64encode("https://github.com/TranNguyenPhucAnh/iot-mlops-manifests.git")
-    githubAppID                  = base64encode("2725998")
-    githubAppInstallationID      = base64encode("106040880")
-    githubAppPrivateKey          = base64encode(var.github_app_private_key_content)
+    type                         = "git"
+    url                          = "https://github.com/TranNguyenPhucAnh/iot-mlops-manifests.git"
+    githubAppID                  = "2725998"
+    githubAppInstallationID      = "106040880"
+    githubAppPrivateKey          = var.github_app_private_key_content
   }
 }
