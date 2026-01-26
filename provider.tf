@@ -8,6 +8,10 @@ terraform {
       source  = "gavinbunney/kubectl"
       version = ">= 1.14.0"
     }
+    postgresql = {
+      source  = "cyrilgdn/postgresql"
+      version = "~> 1.25.0" # Hoặc version bạn mong muốn
+    }
   }
 }
 
@@ -53,11 +57,11 @@ provider "kubernetes" {
 }
 
 provider "postgresql" {
-  host            = aws_db_instance.airflow_db.address
+  host            = module.db.rds_address
   port            = 5432
-  database        = "postgres" # Kết nối vào db mặc định để khởi tạo
-  username        = aws_db_instance.airflow_db.username
-  password        = aws_db_instance.airflow_db.password
+  database        = "airflow" # Kết nối vào db mặc định để khởi tạo
+  username        = module.db.db_username
+  password        = module.db.db_password
   sslmode         = "require"
   connect_timeout = 15
 }
