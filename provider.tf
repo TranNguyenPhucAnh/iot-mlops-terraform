@@ -8,10 +8,6 @@ terraform {
       source  = "gavinbunney/kubectl"
       version = ">= 1.14.0"
     }
-    postgresql = {
-      source  = "cyrilgdn/postgresql"
-      version = "~> 1.25.0" # Hoặc version bạn mong muốn
-    }
   }
 }
 
@@ -54,16 +50,6 @@ provider "kubernetes" {
     args        = ["eks", "get-token", "--cluster-name", module.eks.cluster_name]
     command     = "aws"
   }
-}
-
-provider "postgresql" {
-  host            = module.db.rds_address
-  port            = 5432
-  database        = "airflow" # Kết nối vào db mặc định để khởi tạo
-  username        = module.db.db_username
-  password        = module.db.db_password
-  sslmode         = "require"
-  connect_timeout = 15
 }
 
 # Lấy thông tin EKS cluster

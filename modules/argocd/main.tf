@@ -7,6 +7,7 @@ resource "helm_release" "argocd" {
 }
 
 resource "kubernetes_secret_v1" "argocd_github_app" {
+  depends_on = [helm_release.argocd] # Đợi Helm cài xong ArgoCD rồi mới tạo Secret
   metadata {
     name      = "github-app-repo-creds"
     namespace = "argocd"

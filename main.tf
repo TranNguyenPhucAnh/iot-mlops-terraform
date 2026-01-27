@@ -1,3 +1,9 @@
+resource "kubernetes_namespace_v1" "argocd" {
+  metadata {
+    name = "argocd"
+  }
+}
+
 # 1. Gọi Module VPC
 module "vpc" {
   source = "./modules/vpc"
