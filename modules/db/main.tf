@@ -31,8 +31,17 @@ resource "kubectl_manifest" "db_init_mlflow" {
             ]
             command = [
               "sh", "-c",
-              "psql -h ${aws_db_instance.airflow_db.address} -U airflow_user -d postgres -tc \"SELECT 1 FROM pg_database WHERE datname = 'mlflow'\" | grep -q 1 || psql -h ${aws_db_instance.airflow_db.address} -U airflow_user -d postgres -c \"CREATE DATABASE mlflow;\""
-              ]             
+              <<-EOT
+                # 1. Tạo Database mlflow nếu chưa có
+                psql -h ${aws_db_instance.airflow_db.address} -U airflow_user -d postgres -tc "SELECT 1 FROM pg_database WHERE datname = 'mlflow'" | grep -q 1 || psql -h ${aws_db_instance.airflow_db.address} -U airflow_user -d postgres -c "CREATE DATABASE mlflow;"
+                
+                # 2. Tạo User mlflow_user nếu chưa có và set password
+                psql -h ${aws_db_instance.airflow_db.address} -U airflow_user -d postgres -c "DO \$$ BEGIN IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'mlflow_user') THEN CREATE ROLE mlflow_user WITH LOGIN PASSWORD 'mlflow_password'; END IF; END \$$;"
+                
+                # 3. Cấp quyền cho user trên database mlflow
+                psql -h ${aws_db_instance.airflow_db.address} -U airflow_user -d mlflow -c "GRANT ALL PRIVILEGES ON SCHEMA public TO mlflow_user;"
+              EOT
+            ]
           }]
           restartPolicy = "OnFailure"
         }
