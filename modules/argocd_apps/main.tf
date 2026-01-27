@@ -94,11 +94,7 @@ resource "kubectl_manifest" "mlflow_app" {
         targetRevision = "1.8.1"
         helm = {
           values = yamlencode({
-            # Cấu hình Artifact Storage (S3)
-            defaultArtifactRoot = "s3://iot-bme680-data-lake-prod/mlflow-artifacts"
-            
             # Cấu hình Backend Store (RDS Postgres)
-            # Format: postgresql://airflow_user:airflow_password@host:port/database
             backendStore = {
               postgres = {
                 enabled: true
