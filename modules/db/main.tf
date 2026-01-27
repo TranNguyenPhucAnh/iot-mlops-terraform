@@ -12,31 +12,37 @@ resource "aws_db_instance" "airflow_db" {
   db_subnet_group_name = var.db_subnet_group
 }
 
-# 2. Tạo Database mlflow
-resource "postgresql_database" "mlflow_db" {
-  name              = "mlflow"
-  owner             = postgresql_role.mlflow_user.name
-  lc_collate        = "en_US.UTF-8"
-  connection_limit  = -1
+resource "kubectl_manifest" "db_init_mlflow" {
+  yaml_body = yamlencode({
+    apiVersion = "batch/v1"
+    kind       = "Job"
+    metadata = {
+      name      = "init-mlflow-db"
+      namespace = "argocd" # Hoặc namespace nào bạn thích
+    }
+    spec = {
+      template = {
+        spec = {
+          containers = [{
+            name  = "psql"
+            image = "postgres:15-alpine"
+            env = [
+              { name = "PGPASSWORD", value = "airflow_password" } # Pass của user admin RDS
+            ]
+            command = [
+              "sh", "-c",
+              "psql -h ${aws_db_instance.airflow_db.address} -U airflow_user -d postgres -tc \"SELECT 1 FROM pg_database WHERE datname = 'mlflow'\" | grep -q 1 || psql -h ${aws_db_instance.airflow_db.address} -U airflow_user -d postgres -c \"CREATE DATABASE mlflow;\""
+              ]             
+          }]
+          restartPolicy = "OnFailure"
+        }
+      }
+      backoffLimit = 1
+    }
+  })
 }
 
-# 3. Tạo User riêng cho mlflow để bảo mật
-resource "postgresql_role" "mlflow_user" {
-  name     = "mlflow_user"
-  login    = true
-  password = "mlflow_password" # Nên dùng variable
-}
-
-# 4. Cấp quyền
-resource "postgresql_grant" "mlflow_privileges" {
-  database    = postgresql_database.mlflow_db.name
-  role        = postgresql_role.mlflow_user.name
-  schema      = "public"
-  object_type = "database"
-  privileges  = ["ALL"]
-}
-
-# 5. Tạo ElastiCache Redis
+# 2. Tạo ElastiCache Redis
 resource "aws_elasticache_cluster" "airflow_redis" {
   cluster_id           = "airflow-redis"
   engine               = "redis"
