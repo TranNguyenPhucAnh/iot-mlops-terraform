@@ -100,11 +100,14 @@ resource "kubectl_manifest" "mlflow_app" {
             # Cấu hình Backend Store (RDS Postgres)
             # Format: postgresql://airflow_user:airflow_password@host:port/database
             backendStore = {
-              dbServerHost = "db.airflow.local.iot-mlops-dns"
-              dbServerPort = 5432
-              databaseName = "mlflow"
-              dbUser       = "mlflow_user"
-              dbPassword   = "mlflow_password"
+              postgres = {
+                enabled: true
+                host: "db.airflow.local.iot-mlops-dns"
+                port: 5432
+                database: "mlflow"
+                user: "mlflow_user"
+                password: "mlflow_password"
+              }
             }
 
             # Gán IAM Role (IRSA) để MLflow có quyền ghi file vào S3
@@ -112,6 +115,15 @@ resource "kubectl_manifest" "mlflow_app" {
               create = true
               annotations = {
                 "eks.amazonaws.com/role-arn" = "arn:aws:iam::408279620390:role/AirflowAccessRole"
+              }
+            }
+
+            # Cấu hình Artifact Storage (S3)
+            artifactRoot = {
+              s3 = {
+                enabled = true
+                bucket = "iot-bme680-data-lake-prod"
+                path   = "mlflow-artifacts"
               }
             }
 
