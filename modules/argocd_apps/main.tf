@@ -14,7 +14,7 @@ resource "kubectl_manifest" "jenkins" {
             project = "default"
             source = {
                 repoURL        = "https://github.com/TranNguyenPhucAnh/iot-mlops-manifests.git"
-                targetRevision = "HEAD"
+                targetRevision = "main"
                 path           = "apps/jenkins"
                 helm = {
                     valueFiles = ["values.yaml"]
@@ -89,48 +89,11 @@ resource "kubectl_manifest" "mlflow_app" {
     spec = {
       project = "default"
       source = {
-        repoURL        = "https://community-charts.github.io/helm-charts"
-        chart          = "mlflow"
-        targetRevision = "1.8.1"
+        repoURL        = "https://github.com/TranNguyenPhucAnh/iot-mlops-manifests.git"
+        targetRevision = "main"
+        path           = "apps/mlflow"
         helm = {
-          values = yamlencode({
-            # Cấu hình Backend Store (RDS Postgres)
-            backendStore = {
-              postgres = {
-                enabled: true
-                host: "db.airflow.local.iot-mlops-dns"
-                port: 5432
-                database: "mlflow"
-                user: "mlflow_user"
-                password: "mlflow_password"
-              }
-            }
-
-            # Gán IAM Role (IRSA) để MLflow có quyền ghi file vào S3
-            serviceAccount = {
-              create = true
-              annotations = {
-                "eks.amazonaws.com/role-arn" = "arn:aws:iam::408279620390:role/AirflowAccessRole"
-              }
-            }
-
-            # Cấu hình Artifact Storage (S3)
-            artifactRoot = {
-              s3 = {
-                enabled = true
-                bucket = "iot-bme680-data-lake-prod"
-                path   = "mlflow-artifacts"
-              }
-            }
-
-            # Tài nguyên cho Pod
-            resources = {
-              requests = {
-                cpu: "200m"
-                memory: "512m"
-              }
-            }
-          })
+          valueFiles = ["values.yaml"]
         }
       }
       destination = {
@@ -142,8 +105,9 @@ resource "kubectl_manifest" "mlflow_app" {
           prune    = true
           selfHeal = true
         }
-        syncOptions = ["CreateNamespace=true"]
+        syncOptions = [
+          "CreateNamespace=true"
+        ]
       }
     }
-  })
 }
