@@ -110,4 +110,5 @@ resource "kubectl_manifest" "mlflow_app" {
         ]
       }
     }
+  })
 }
