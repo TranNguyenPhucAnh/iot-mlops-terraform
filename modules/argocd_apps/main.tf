@@ -126,8 +126,12 @@ resource "kubectl_manifest" "mlflow_app" {
             # Tài nguyên cho Pod
             resources = {
               requests = {
-                cpu    = "500m"
-                memory = "512Mi"
+                cpu: "500m"
+                memory: "1Gi"
+              }
+              limits = {
+                cpu: "1Gi"
+                memory: "2Gi"
               }
             }
           })
