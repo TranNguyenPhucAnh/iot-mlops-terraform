@@ -4,6 +4,10 @@ resource "helm_release" "argocd" {
   chart      = "argo-cd"
   namespace  = "argocd"
   create_namespace = true
+  metadata:
+    annotations:
+      argocd-image-updater.argoproj.io/image-list: airflow-image=408279620390.dkr.ecr.ap-southeast-1.amazonaws.com/iot-mlops-repo
+      argocd-image-updater.argoproj.io/airflow-image.update-strategy: latest
 }
 
 resource "kubernetes_secret_v1" "argocd_github_app" {
