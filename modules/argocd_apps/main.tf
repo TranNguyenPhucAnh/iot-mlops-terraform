@@ -30,6 +30,7 @@ resource "kubectl_manifest" "jenkins" {
                     selfHeal = true
                 }
                 syncOptions = [
+                    "CreateNamespace=true",
                     "ServerSideApply=true"
                 ]
             }
@@ -67,6 +68,9 @@ resource "kubectl_manifest" "airflow" {
           prune    = true
           selfHeal = true
         }
+        syncOptions = [
+          "CreateNamespace=true"
+        ]
       }
     }
   })
@@ -101,6 +105,9 @@ resource "kubectl_manifest" "mlflow_app" {
           prune    = true
           selfHeal = true
         }
+        syncOptions = [
+          "CreateNamespace=true"
+        ]
       }
     }
   })
