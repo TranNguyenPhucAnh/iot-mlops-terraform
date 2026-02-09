@@ -9,3 +9,8 @@ variable "project_name" {
 variable "environment" {
   default = "prod"
 }
+
+variable "github_pat" {
+  type      = string
+  sensitive = true
+}

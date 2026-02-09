@@ -3,7 +3,7 @@ module "eks" {
   version = "~> 20.0"
 
   cluster_name    = "iot-mlops-cluster"
-  cluster_version = "1.31"
+  cluster_version = "1.35"
 
   vpc_id     = var.vpc_id
   subnet_ids = var.subnet_ids
