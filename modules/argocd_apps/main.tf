@@ -56,7 +56,7 @@ resource "kubectl_manifest" "airflow" {
         targetRevision = "main"
         path           = "apps/airflow"
         helm = {
-          valueFiles = ["values.yml"] # Giữ nguyên extension .yml như file bạn gửi
+          valueFiles = ["values.yaml"] 
         }
       }
       destination = {
