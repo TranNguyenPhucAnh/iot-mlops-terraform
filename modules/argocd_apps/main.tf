@@ -30,6 +30,7 @@ resource "kubectl_manifest" "jenkins" {
                     selfHeal = true
                 }
                 syncOptions = [
+                    "CreateNamespace=true",
                     "ServerSideApply=true"
                 ]
             }
@@ -66,7 +67,7 @@ resource "kubectl_manifest" "airflow" {
         targetRevision = "main"
         path           = "apps/airflow"
         helm = {
-          valueFiles = ["values.yaml"]
+          valueFiles = ["values.yaml"] 
         }
       }
       destination = {
@@ -79,9 +80,9 @@ resource "kubectl_manifest" "airflow" {
           selfHeal = true
         }
         syncOptions = [
-	  "CreateNamespace=true",
-	  "RespectIgnoreDifferences=true"
-	]
+          "CreateNamespace=true",
+          "RespectIgnoreDifferences=true"
+        ]
       }
     }
   })
@@ -116,6 +117,9 @@ resource "kubectl_manifest" "mlflow_app" {
           prune    = true
           selfHeal = true
         }
+        syncOptions = [
+          "CreateNamespace=true"
+        ]
       }
     }
   })
