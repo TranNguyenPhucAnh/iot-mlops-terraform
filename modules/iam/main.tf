@@ -1,8 +1,6 @@
-# Ví dụ Policy cho phép Airflow làm việc với Data Lake
 resource "aws_iam_policy" "airflow_s3_sqs_access" {
   name        = "AirflowAccessPolicy"
-  description = "Cho phép Airflow đọc SQS và ghi S3"
-
+  description = "Cho phép Airflow đọc SQS, ghi S3 và pull ECR images"
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -15,6 +13,17 @@ resource "aws_iam_policy" "airflow_s3_sqs_access" {
         Action   = ["s3:PutObject", "s3:GetObject", "s3:ListBucket"]
         Effect   = "Allow"
         Resource = ["${var.s3_arn}", "${var.s3_arn}/*"]
+      },
+      {
+        Action = [
+          "ecr:GetAuthorizationToken",
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:GetDownloadUrlForLayer",
+          "ecr:BatchGetImage",
+          "ecr:DescribeImages"
+        ]
+        Effect   = "Allow"
+        Resource = "*"
       }
     ]
   })
@@ -75,6 +84,25 @@ module "ebs_csi_irsa_role" {
     main = {
       provider_arn               = var.eks_oidc_provider_arn  # Dùng var
       namespace_service_accounts = ["kube-system:ebs-csi-controller-sa"]
+    }
+  }
+}
+
+module "argocd_updater_irsa" {
+  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
+  version = "~> 5.0"
+
+  role_name = "argocd-image-updater-irsa"
+
+  role_policy_arns = {
+    # Chỉ cần quyền Read-Only để check tag mới
+    ecr_read = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
+  }
+
+  oidc_providers = {
+    main = {
+      provider_arn               = var.eks_oidc_provider_arn
+      namespace_service_accounts = ["argocd:argocd-image-updater"]
     }
   }
 }

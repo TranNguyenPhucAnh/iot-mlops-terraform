@@ -39,7 +39,6 @@ resource "kubectl_manifest" "jenkins" {
 }
 
 resource "kubectl_manifest" "airflow" {
-  # Đảm bảo ArgoCD (và CRD Application) đã sẵn sàng trước khi tạo manifest
   depends_on = [var.argocd_status]
 
   yaml_body = yamlencode({
@@ -48,8 +47,20 @@ resource "kubectl_manifest" "airflow" {
     metadata = {
       name      = "airflow"
       namespace = "argocd"
+      annotations = {
+        "argocd-image-updater.argoproj.io/write-back-method"       = "git:secret:argocd/image-updater-git-creds"
+        "argocd-image-updater.argoproj.io/image-list"              = "airflow=408279620390.dkr.ecr.ap-southeast-1.amazonaws.com/iot-mlops-repo"
+        "argocd-image-updater.argoproj.io/git-branch" = "main"
+        "argocd-image-updater.argoproj.io/airflow.force-update" = "true"
+        "argocd-image-updater.argoproj.io/airflow.allow-tags"   = "regexp:^commit-[a-f0-9]{7}$"
+        "argocd-image-updater.argoproj.io/airflow.update-strategy" = "latest"
+        "argocd-image-updater.argoproj.io/airflow.helm.image-name" = "airflow.images.airflow.repository"
+        "argocd-image-updater.argoproj.io/airflow.helm.image-tag"  = "airflow.images.airflow.tag"
+        "argocd-image-updater.argoproj.io/airflow.pull-policy" = "Always"
+        "argocd.argoproj.io/compare-options" = "IgnoreExtraneous"
+      }
     }
-    spec = {
+    spec = {  # giữ nguyên block 2
       project = "default"
       source = {
         repoURL        = "https://github.com/TranNguyenPhucAnh/iot-mlops-manifests.git"
@@ -69,7 +80,8 @@ resource "kubectl_manifest" "airflow" {
           selfHeal = true
         }
         syncOptions = [
-          "CreateNamespace=true"
+          "CreateNamespace=true",
+          "RespectIgnoreDifferences=true"
         ]
       }
     }

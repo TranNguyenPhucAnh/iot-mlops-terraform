@@ -44,11 +44,14 @@ module "argocd" {
 
   # Đọc nội dung file tại máy local và truyền vào biến content
   github_app_private_key_content = file("${path.module}/secrets/iot-mlops-anh.2026-01-25.private-key.pem")
+  image_updater_role_arn         = module.iam.image_updater_role_arn
+  github_pat                     = var.github_pat
 }
 
 module "argocd_apps" {
   source = "./modules/argocd_apps"
   argocd_status = module.argocd.argocd_status
+  image_updater_status = module.argocd.image_updater_status
 }
 
 module "iam" {

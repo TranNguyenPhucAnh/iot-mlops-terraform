@@ -24,3 +24,116 @@ resource "kubernetes_secret_v1" "argocd_github_app" {
     githubAppPrivateKey          = var.github_app_private_key_content
   }
 }
+
+resource "kubernetes_secret_v1" "image_updater_git_creds" {
+  metadata {
+    name      = "image-updater-git-creds"
+    namespace = "argocd"
+  }
+
+ type = "kubernetes.io/basic-auth"
+
+  data = {
+    username = "TranNguyenPhucAnh"
+    password = var.github_pat
+  }
+}
+
+resource "kubernetes_config_map_v1" "ecr_login_script" {
+  metadata {
+    name      = "ecr-login-script"
+    namespace = "argocd"
+  }
+  
+  data = {
+    "ecr-login.sh" = <<-EOT
+      #!/bin/sh
+      # ECR credentials format: AWS:<password_token>
+      echo "AWS:$(aws ecr get-login-password --region ap-southeast-1)"
+    EOT
+  }
+}
+
+resource "helm_release" "argocd_image_updater" {
+  name       = "argocd-image-updater"
+  repository = "https://argoproj.github.io/argo-helm"
+  chart      = "argocd-image-updater"
+  namespace  = "argocd"
+  version    = "0.9.6"
+  
+  values = [
+    yamlencode({
+      image = {
+        repository = "408279620390.dkr.ecr.ap-southeast-1.amazonaws.com/iot-bme680"
+        tag        = "v0.11.3-awscli-amd64"
+        pullPolicy = "IfNotPresent"
+      }
+      
+      serviceAccount = {
+        create = true
+        name   = "argocd-image-updater"
+        annotations = {
+          "eks.amazonaws.com/role-arn" = var.image_updater_role_arn
+        }
+      }
+      
+      config = {
+        interval = "2m"
+        logLevel = "debug"
+        
+        registries = [
+          {
+            name        = "ECR"
+            api_url     = "https://408279620390.dkr.ecr.ap-southeast-1.amazonaws.com"
+            prefix      = "408279620390.dkr.ecr.ap-southeast-1.amazonaws.com"
+            # ✅ Fix: Point to script file, not inline command
+            credentials = "ext:/scripts/ecr-login.sh"
+          }
+        ]
+        
+        argocd = {
+          serverAddr = "argocd-server.argocd.svc.cluster.local"
+          insecure   = true
+          plaintext  = false
+        }
+      }
+      
+      # ✅ Mount script ConfigMap
+      volumes = [
+        {
+          name = "ecr-scripts"
+          configMap = {
+            name        = "ecr-login-script"
+            defaultMode = 493  # 0755 - executable
+          }
+        }
+      ]
+      
+      volumeMounts = [
+        {
+          name      = "ecr-scripts"
+          mountPath = "/scripts"
+          readOnly  = true
+        }
+      ]
+      
+      env = [
+        {
+          name  = "AWS_REGION"
+          value = "ap-southeast-1"
+        },
+        {
+          name  = "AWS_DEFAULT_REGION"
+          value = "ap-southeast-1"
+        }
+      ]
+      
+      crds = {
+        install = false
+        keep    = false
+      }
+    })
+  ]
+  
+  depends_on = [kubernetes_config_map_v1.ecr_login_script]
+}
