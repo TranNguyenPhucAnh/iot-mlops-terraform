@@ -124,3 +124,39 @@ resource "kubectl_manifest" "mlflow_app" {
     }
   })
 }
+
+resource "kubectl_manifest" "monitoring" {
+  depends_on = [var.argocd_status]
+
+  yaml_body = yamlencode({
+    apiVersion = "argoproj.io/v1alpha1"
+    kind       = "Application"
+    metadata = {
+      name      = "monitoring-stack"
+      namespace = "argocd"
+    }
+    spec = {
+      project = "default"
+      source = {
+        repoURL        = "https://github.com/TranNguyenPhucAnh/iot-mlops-manifests.git"
+        targetRevision = "main"
+        path           = "apps/kps"
+      }
+      destination = {
+        server    = "https://kubernetes.default.svc"
+        namespace = "monitoring"
+      }
+      syncPolicy = {
+        automated = {
+          prune     = true
+          selfHeal  = true
+        }
+        syncOptions = [
+          "CreateNamespace=true",
+          "ServerSideApply=true"
+        ]
+      }
+    }
+  })
+}
+
