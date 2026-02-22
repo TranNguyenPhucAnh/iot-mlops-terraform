@@ -122,3 +122,129 @@ resource "aws_elasticache_cluster" "airflow_redis" {
   security_group_ids   = [var.redis_sg_id]
   subnet_group_name    = var.redis_subnet_group
 }
+
+resource "aws_glue_catalog_table" "predictions_gold" {
+  name          = "bme680_predictions_gold"
+  database_name = "default"
+  table_type    = "EXTERNAL_TABLE"
+
+  parameters = {
+    "classification"          = "parquet"
+    "projection.enabled"      = "true"
+    
+    # Cấu hình Projection cho Year, Month, Day
+    "projection.year.type"    = "integer"
+    "projection.year.range"   = "2026,2030"
+    "projection.month.type"   = "integer"
+    "projection.month.range"  = "1,12"
+    "projection.month.digits" = "2"
+    "projection.day.type"     = "integer"
+    "projection.day.range"    = "1,31"
+    "projection.day.digits"   = "2"
+    
+    # Bổ sung Projection cho Hour (Cực kỳ quan trọng dựa trên file thực tế)
+    "projection.hour.type"    = "integer"
+    "projection.hour.range"   = "0,23"
+    "projection.hour.digits"  = "2"
+
+    # Template đường dẫn khớp với cấu trúc S3: .../year=2026/month=02/day=21/hour=10/
+    "storage.location.template"         = "s3://${var.s3_bucket_name}/gold/bme680_predictions/year=$${year}/month=$${month}/day=$${day}/hour=$${hour}"
+  }
+
+  storage_descriptor {
+    location      = "s3://${var.s3_bucket_name}/gold/bme680_predictions/"
+    input_format  = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat"
+    output_format = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat"
+
+    ser_de_info {
+      name                  = "parquet-serde"
+      serialization_library = "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
+    }
+
+    # Danh sách cột khớp chính xác với schema trong file Parquet
+    columns {
+      name = "device_id"
+      type = "string"
+    }
+    columns {
+      name = "timestamp"
+      type = "timestamp" # Đã sửa từ string sang timestamp
+    }
+    columns {
+      name = "humidity"
+      type = "double"
+    }
+    columns {
+      name = "temperature"
+      type = "double"
+    }
+    columns {
+      name = "pressure"
+      type = "double"
+    }
+    columns {
+      name = "gas_resistance"
+      type = "double"
+    }
+    columns {
+      name = "iaq_score"
+      type = "double"
+    }
+    columns {
+      name = "prediction"
+      type = "bigint" # Đã sửa sang bigint (int64)
+    }
+    columns {
+      name = "anomaly_score"
+      type = "double"
+    }
+    columns {
+      name = "is_anomaly"
+      type = "bigint" # Đã sửa sang bigint (int64)
+    }
+    
+    # Các cột tính toán bổ sung từ file
+    columns {
+      name = "iaq_score_rolling_mean"
+      type = "double"
+    }
+    columns {
+      name = "iaq_score_rolling_std"
+      type = "double"
+    }
+    columns {
+      name = "temp_humidity_ratio"
+      type = "double"
+    }
+    columns {
+      name = "gas_pressure_ratio"
+      type = "double"
+    }
+    columns {
+      name = "is_weekend"
+      type = "bigint"
+    }
+    columns {
+      name = "version"
+      type = "string"
+    }
+  }
+
+  # Thứ tự Partition Keys phải khớp với cấu trúc thư mục trên S3
+  partition_keys {
+    name = "year"
+    type = "int"
+  }
+  partition_keys {
+    name = "month"
+    type = "int"
+  }
+  partition_keys {
+    name = "day"
+    type = "int"
+  }
+  partition_keys {
+    name = "hour"
+    type = "int"
+  }
+}

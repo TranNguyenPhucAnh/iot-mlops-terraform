@@ -12,4 +12,10 @@ variable "redis_sg_id" {
 
 variable "redis_subnet_group" {
   type = string
-} 
+}
+
+variable "s3_bucket_name" {
+  description = "S3 bucket name for data lake"
+  type        = string
+  default     = "iot-bme680-data-lake-prod"
+}

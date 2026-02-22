@@ -67,6 +67,7 @@ module "db" {
   db_subnet_group = module.vpc.db_subnet_group_name
   redis_sg_id = module.vpc.redis_sg_id
   redis_subnet_group = module.vpc.redis_subnet_group_name
+  s3_bucket_name = module.s3.s3_bucket_id
 }
 
 #resource "helm_release" "aws_lb_controller" {
