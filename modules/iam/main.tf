@@ -7,7 +7,7 @@ resource "aws_iam_policy" "airflow_s3_sqs_access" {
       {
         Action   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"]
         Effect   = "Allow"
-        Resource = var.sqs_arn
+        Resource = local.all_sqs_arns
       },
       {
         Action   = ["s3:PutObject", "s3:GetObject", "s3:ListBucket"]

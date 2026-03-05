@@ -1,3 +1,46 @@
+resource "kubectl_manifest" "grafana_alloy" {
+  depends_on = [var.argocd_status]
+
+  yaml_body = yamlencode({
+    apiVersion = "argoproj.io/v1alpha1"
+    kind       = "Application"
+    metadata = {
+      name      = "grafana-alloy"
+      namespace = "argocd"
+    }
+    spec = {
+      project = "default"
+      source = {
+        repoURL        = "https://github.com/TranNguyenPhucAnh/iot-mlops-manifests.git"
+        path           = "apps/grafana-alloy"
+        targetRevision = "main"
+        helm = {
+          valueFiles = ["values.yaml"]
+        }
+      }
+      ignoreDifferences = [{
+        group        = ""
+        kind         = "Secret"
+        name         = "grafana-cloud-credentials"
+        jsonPointers = ["/data"]
+      }]
+      destination = {
+        server    = "https://kubernetes.default.svc"
+        namespace = "monitoring"
+      }
+      syncPolicy = {
+        automated = {
+          prune    = true
+          selfHeal = true
+        }
+        syncOptions = [
+          "CreateNamespace=true"
+        ]
+      }
+    }
+  })
+}
+
 resource "kubectl_manifest" "jenkins" {
     # Vẫn giữ dependency để đảm bảo ArgoCD có trước
     depends_on = [var.argocd_status]
