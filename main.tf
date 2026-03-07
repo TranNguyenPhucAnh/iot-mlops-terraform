@@ -36,6 +36,12 @@ module "lambda" {
   source = "./modules/lambda"
 }
 
+module "api-gateway" {
+  source = "./modules/api-gateway"
+  lambda_name = module.lambda.lambda_name
+  lambda_invoke_arn = module.lambda.lambda_invoke_arn
+}
+
 module "r53" {
   source = "./modules/r53"
   vpc_id = module.vpc.vpc_id
