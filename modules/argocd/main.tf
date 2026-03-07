@@ -65,7 +65,7 @@ resource "helm_release" "argocd_image_updater" {
     yamlencode({
       image = {
         repository = "408279620390.dkr.ecr.ap-southeast-1.amazonaws.com/iot-bme680"
-        tag        = "v0.11.3-awscli-amd64"
+        tag        = "updater-latest"
         pullPolicy = "IfNotPresent"
       }
       

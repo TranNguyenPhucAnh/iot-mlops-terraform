@@ -32,6 +32,10 @@ module "ecr" {
   source = "./modules/ecr"
 }
 
+module "lambda" {
+  source = "./modules/lambda"
+}
+
 module "r53" {
   source = "./modules/r53"
   vpc_id = module.vpc.vpc_id
