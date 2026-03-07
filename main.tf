@@ -47,6 +47,15 @@ module "ssm" {
   predict_endpoint = module.api-gateway.api_endpoint
 }
 
+module "grafana" {
+  source = "./modules/grafana"
+  loki_datasource_uid = var.loki_datasource_uid
+  telegram_bot_token = var.telegram_bot_token
+  telegram_chat_id = var.telegram_chat_id
+  grafana_url = var.grafana_url
+  grafana_token = var.grafana_token
+}
+
 module "r53" {
   source = "./modules/r53"
   vpc_id = module.vpc.vpc_id

@@ -8,12 +8,21 @@ terraform {
       source  = "gavinbunney/kubectl"
       version = ">= 1.14.0"
     }
+    grafana = {
+      source  = "grafana/grafana"
+      version = "~> 4.0"
+    }
   }
 }
 
 provider "aws" {
   profile = "credits"
   region = "ap-southeast-1"
+}
+
+provider "grafana" {
+  url  = var.grafana_url
+  auth = var.grafana_token
 }
 
 provider "kubectl" {
