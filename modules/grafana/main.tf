@@ -50,8 +50,9 @@ resource "grafana_rule_group" "bme680" {
   # ── Rule 1: Anomaly Burst ─────────────────────────────────────────────────
   rule {
     name      = "BME680 Anomaly Burst"
-    condition = "threshold"
+    condition = "C"
 
+    # A: Loki query — trả về time series
     data {
       ref_id = "A"
       relative_time_range {
@@ -67,8 +68,26 @@ resource "grafana_rule_group" "bme680" {
       })
     }
 
+    # B: Reduce time series → single value
     data {
-      ref_id         = "threshold"
+      ref_id         = "B"
+      datasource_uid = "-100"
+      relative_time_range {
+        from = 300
+        to   = 0
+      }
+      model = jsonencode({
+        type       = "reduce"
+        refId      = "B"
+        expression = "A"
+        reducer    = "last"
+        settings   = { mode = "dropNN" }
+      })
+    }
+
+    # C: Threshold trên scalar value
+    data {
+      ref_id         = "C"
       datasource_uid = "-100"
       relative_time_range {
         from = 300
@@ -76,13 +95,13 @@ resource "grafana_rule_group" "bme680" {
       }
       model = jsonencode({
         type       = "threshold"
-        refId      = "threshold"
-        expression = "A"
+        refId      = "C"
+        expression = "B"
         conditions = [
           {
             evaluator = { type = "gt", params = [3] }
             operator  = { type = "and" }
-            query     = { params = ["A"] }
+            query     = { params = ["B"] }
             reducer   = { type = "last" }
             type      = "query"
           }
@@ -95,7 +114,7 @@ resource "grafana_rule_group" "bme680" {
     for            = "2m"
 
     annotations = {
-      summary     = "Phát hiện 3 anomalies liên tiếp trong 5 phút"
+      summary     = "Phát hiện nhiều anomaly liên tiếp trong 5 phút"
       description = "Pi edge device pi-edge-01 báo cáo bất thường liên tục. Kiểm tra không khí hoặc sensor."
     }
 
@@ -109,8 +128,9 @@ resource "grafana_rule_group" "bme680" {
   # ── Rule 2: Inference API Silence ────────────────────────────────────────
   rule {
     name      = "BME680 Inference API Silence"
-    condition = "threshold"
+    condition = "C"
 
+    # A: Loki query — trả về time series
     data {
       ref_id = "A"
       relative_time_range {
@@ -126,8 +146,26 @@ resource "grafana_rule_group" "bme680" {
       })
     }
 
+    # B: Reduce time series → single value
     data {
-      ref_id         = "threshold"
+      ref_id         = "B"
+      datasource_uid = "-100"
+      relative_time_range {
+        from = 900
+        to   = 0
+      }
+      model = jsonencode({
+        type       = "reduce"
+        refId      = "B"
+        expression = "A"
+        reducer    = "last"
+        settings   = { mode = "dropNN" }
+      })
+    }
+
+    # C: Threshold trên scalar value
+    data {
+      ref_id         = "C"
       datasource_uid = "-100"
       relative_time_range {
         from = 900
@@ -135,13 +173,13 @@ resource "grafana_rule_group" "bme680" {
       }
       model = jsonencode({
         type       = "threshold"
-        refId      = "threshold"
-        expression = "A"
+        refId      = "C"
+        expression = "B"
         conditions = [
           {
-            evaluator = { type = "lt", params = [1] }
+            evaluator = { type = "lt", params = [3] }
             operator  = { type = "and" }
-            query     = { params = ["A"] }
+            query     = { params = ["B"] }
             reducer   = { type = "last" }
             type      = "query"
           }
