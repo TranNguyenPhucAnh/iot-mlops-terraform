@@ -95,7 +95,7 @@ resource "grafana_rule_group" "bme680" {
     for            = "2m"
 
     annotations = {
-      summary     = "Phát hiện {{ $values.A }} anomaly trong 5 phút"
+      summary     = "Phát hiện 3 anomalies liên tiếp trong 5 phút"
       description = "Pi edge device pi-edge-01 báo cáo bất thường liên tục. Kiểm tra không khí hoặc sensor."
     }
 
