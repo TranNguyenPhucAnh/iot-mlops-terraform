@@ -42,6 +42,11 @@ module "api-gateway" {
   lambda_invoke_arn = module.lambda.lambda_invoke_arn
 }
 
+module "ssm" {
+  source = "./modules/ssm"
+  predict_endpoint = module.api-gateway.api_endpoint
+}
+
 module "r53" {
   source = "./modules/r53"
   vpc_id = module.vpc.vpc_id
