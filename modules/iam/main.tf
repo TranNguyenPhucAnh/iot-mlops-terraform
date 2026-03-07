@@ -63,6 +63,9 @@ module "jenkins_irsa_role" {
     policy = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
     # Quyền Login, Build, Push, Pull Image từ ECR (Nhưng không được xóa Repo)
     ecr_policy = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
+    s3_policy = "arn:aws:iam::aws:policy/AmazonS3FullAccess"
+    lambda_policy = "arn:aws:iam::aws:policy/AWSLambda_FullAccess"
+    sqs_policy = "arn:aws:iam::aws:policy/AmazonSQSFullAccess"
   }
 
   oidc_providers = {
