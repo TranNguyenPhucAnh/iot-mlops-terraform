@@ -49,6 +49,10 @@ resource "kubernetes_config_map_v1" "ecr_login_script" {
     "ecr-login.sh" = <<-EOT
       #!/bin/sh
       # ECR credentials format: AWS:<password_token>
+      export HOME=/tmp
+      export AWS_CONFIG_FILE=/tmp/.aws/config
+      export AWS_SHARED_CREDENTIALS_FILE=/tmp/.aws/credentials
+      mkdir -p /tmp/.aws
       echo "AWS:$(aws ecr get-login-password --region ap-southeast-1)"
     EOT
   }
@@ -88,6 +92,7 @@ resource "helm_release" "argocd_image_updater" {
             prefix      = "408279620390.dkr.ecr.ap-southeast-1.amazonaws.com"
             # ✅ Fix: Point to script file, not inline command
             credentials = "ext:/scripts/ecr-login.sh"
+            credsexpire = "12h"
           }
         ]
         
@@ -125,6 +130,15 @@ resource "helm_release" "argocd_image_updater" {
         {
           name  = "AWS_DEFAULT_REGION"
           value = "ap-southeast-1"
+        },
+        # Fix: aws cli không có quyền write vào /.aws khi chạy user 1001
+        {
+          name  = "AWS_CONFIG_FILE"
+          value = "/tmp/.aws/config"
+        },
+        {
+          name  = "AWS_SHARED_CREDENTIALS_FILE"
+    	  value = "/tmp/.aws/credentials"
         }
       ]
       
