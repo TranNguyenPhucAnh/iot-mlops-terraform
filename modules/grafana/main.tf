@@ -60,7 +60,7 @@ resource "grafana_rule_group" "bme680" {
       }
       datasource_uid = var.loki_datasource_uid
       model = jsonencode({
-        expr         = "sum(count_over_time({service_name=\"bme680-collector\"} | json | event=`inference_result` | is_anomaly=`true` [5m]))"
+        expr         = "sum(count_over_time({device=\"pi3-edge\"} | json | event=`inference_result` | is_anomaly=`true` [5m]))"
         queryType    = "range"
         refId        = "A"
         legendFormat = "anomaly_count"
@@ -119,7 +119,7 @@ resource "grafana_rule_group" "bme680" {
       }
       datasource_uid = var.loki_datasource_uid
       model = jsonencode({
-        expr         = "sum(count_over_time({service_name=\"bme680-collector\"} | json | event=`inference_result` [15m]))"
+        expr         = "sum(count_over_time({device=\"pi3-edge\"} | json | event=`inference_result` [15m]))"
         queryType    = "range"
         refId        = "A"
         legendFormat = "inference_count"
