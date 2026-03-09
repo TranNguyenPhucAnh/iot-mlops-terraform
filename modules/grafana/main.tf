@@ -99,7 +99,7 @@ resource "grafana_rule_group" "bme680" {
         expression = "B"
         conditions = [
           {
-            evaluator = { type = "gt", params = [3] }
+            evaluator = { type = "gt", params = [2] }
             operator  = { type = "and" }
             query     = { params = ["B"] }
             reducer   = { type = "last" }
@@ -203,4 +203,3 @@ resource "grafana_rule_group" "bme680" {
     }
   }
 }
-
