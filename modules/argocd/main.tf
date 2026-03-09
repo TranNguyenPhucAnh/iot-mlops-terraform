@@ -4,6 +4,11 @@ resource "helm_release" "argocd" {
   chart      = "argo-cd"
   namespace  = "argocd"
   create_namespace = true
+  timeout           = 600
+  wait              = true
+  wait_for_jobs     = true
+  cleanup_on_fail   = true
+  force_update      = false
 }
 
 resource "kubernetes_secret_v1" "argocd_github_app" {
