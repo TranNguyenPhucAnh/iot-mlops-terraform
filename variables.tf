@@ -42,3 +42,34 @@ variable "loki_datasource_uid" {
   description = "Loki datasource UID in Grafana"
 }
 
+variable "airflow_db_password" { 
+  type = string
+  sensitive = true
+}
+
+variable "airflow_broker_url" { 
+  type = string
+  sensitive = true
+}
+
+variable "airflow_fernet_key" { 
+  type = string
+  sensitive = true
+}
+
+# Grafana / Alloy
+variable "grafana_cloud_api_key" {
+  type = string
+  sensitive = true
+}
+
+# Jenkins
+variable "jenkins_admin_password" {
+  type = string
+  sensitive = true
+}
+
+variable "jenkins_docker_password" {
+  type = string
+  sensitive = true
+}
