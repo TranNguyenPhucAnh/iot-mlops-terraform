@@ -1,23 +1,15 @@
-resource "aws_ecr_repository" "iot_mlops_app" {
-  name                 = "iot-mlops-repo"
-  force_delete         = true
-  image_tag_mutability = "MUTABLE"
-
-  image_scanning_configuration {
-    scan_on_push = true
+locals {
+  ecr_repositories = {
+    iot_mlops_app = {
+      name = "iot-mlops-repo"
+    }
+    iot_bme680_app = {
+      name = "iot-bme680"
+    }
   }
 
-  encryption_configuration {
-    encryption_type = "KMS"
-  }
-}
-
-resource "aws_ecr_lifecycle_policy" "iot_mlops_app" {
-  repository = aws_ecr_repository.iot_mlops_app.name
-
-  policy = jsonencode({
+  ecr_lifecycle_policy = {
     rules = [
-      # Giữ 2 commit images gần nhất — đủ để rollback 1 lần
       {
         rulePriority = 1
         description  = "Giữ 2 commit images gần nhất"
@@ -27,9 +19,10 @@ resource "aws_ecr_lifecycle_policy" "iot_mlops_app" {
           countType     = "imageCountMoreThan"
           countNumber   = 2
         }
-        action = { type = "expire" }
+        action = {
+          type = "expire"
+        }
       },
-      # Dọn untagged images sau 1 ngày (dangling layers từ build)
       {
         rulePriority = 2
         description  = "Xóa untagged images sau 1 ngày"
@@ -39,9 +32,31 @@ resource "aws_ecr_lifecycle_policy" "iot_mlops_app" {
           countUnit   = "days"
           countNumber = 1
         }
-        action = { type = "expire" }
+        action = {
+          type = "expire"
+        }
       }
     ]
-  })
+  }
 }
 
+resource "aws_ecr_repository" "this" {
+  for_each = local.ecr_repositories
+
+  name                 = each.value.name
+  force_delete         = true
+  image_tag_mutability = "MUTABLE"
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+  # Bỏ encryption_configuration nếu AWS managed key là đủ
+  # Nếu muốn customer managed key thì thêm kms_key = var.kms_key_arn
+}
+
+resource "aws_ecr_lifecycle_policy" "this" {
+  for_each = aws_ecr_repository.this
+
+  repository = each.value.name
+  policy     = jsonencode(local.ecr_lifecycle_policy)
+}
