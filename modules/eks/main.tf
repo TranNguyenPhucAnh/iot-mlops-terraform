@@ -15,7 +15,7 @@ module "eks" {
  
   enable_cluster_creator_admin_permissions = false
 
-  create_kms_key = false # dùng AWS Managed Key (aws/eks), không tạo mới custom managed key trong KMS
+  create_kms_key = false # không tạo mới custom managed key trong KMS, tradeoff không có key để encrypt kubernetes secrets
 
   access_entries = {
     # Cấp quyền admin cho user đang chạy terraform
