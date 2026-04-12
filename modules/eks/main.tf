@@ -15,6 +15,8 @@ module "eks" {
  
   enable_cluster_creator_admin_permissions = false
 
+  create_kms_key = false # dùng AWS Managed Key (aws/eks), không tạo mới custom managed key trong KMS
+
   access_entries = {
     # Cấp quyền admin cho user đang chạy terraform
     iamadmin = {
